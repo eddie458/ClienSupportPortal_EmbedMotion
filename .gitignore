@@ -1,0 +1,14 @@
+/.local/
+**/.env
+**/vendor/
+**/node_modules/
+**/.phpunit.cache/
+**/database/*.sqlite
+/backend/public/portal/
+/backend/bootstrap/cache/*.php
+/backend/storage/**/*.log
+/backend/storage/app/private/*
+/backend/storage/framework/cache/data/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+!/backend/**/.gitignore
