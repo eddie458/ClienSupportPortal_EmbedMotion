@@ -23,4 +23,8 @@ All paths below are relative to `/api/v1`. Requests accept JSON and should send 
 
 `GET /tickets` returns `items`, `total`, `page`, and `last_page`. Filters include `project`, `status`, `q`, and `page`. Staff can also filter by `priority`, `category`, `from`, and `to` (ISO dates).
 
-A new ticket takes `project_id`, `request_type` (`problem`, `question`, or `change`), and `description`. Optional fields include `reporter_display_name`, `additional_details` (`intent`, `expected`, `actual`), `screen`, `module_id`, `version_id`, and evidence. A reply takes `body` and optional files. Use `visibility: internal` for staff-only comments or evidence. A status change takes `status` and optional `explanation`. An assignment takes `user_id`, with `null` clearing the current assignment.
+`POST /tickets` creates a problem report in `submitted`. Send `project_id`, `title`, `description`, `actual_result`, `expected_result`, and `steps_to_reproduce`. If the steps are unknown, send `reproduction_unknown` as `true` in JSON or `1` in form data, provide `reproduction_conditions`, and omit `steps_to_reproduce`. The only accepted `request_type`, if supplied, is `problem`.
+
+Optional fields include `reproduction_conditions`, `frequency` (`always`, `sometimes`, or `once`), `affected_area`, `affected_version`, `reported_environment`, `impact`, `reporter_display_name`, `screen`, `module_id`, `version_id`, and `files[]`. Ticket details return the structured reproduction and context fields in `additional_details`. Existing `question` and `change` tickets and their original details remain readable.
+
+A reply takes `body` and optional files. Use `visibility: internal` for staff-only comments or evidence. A status change takes `status` and optional `explanation`. An assignment takes `user_id`, with `null` clearing the current assignment.

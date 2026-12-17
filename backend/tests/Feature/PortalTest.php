@@ -83,9 +83,7 @@ class PortalTest extends TestCase
             $this->postJson($base.'/status', ['status' => 'closed'])->assertForbidden();
             $this->postJson($base.'/assignments', ['user_id' => $this->developer->id])->assertForbidden();
         }
-        $this->postJson('/api/v1/tickets', [
-            'project_id' => $this->otherOrg->id, 'request_type' => 'question', 'description' => 'A question',
-        ])->assertForbidden();
+        $this->postJson('/api/v1/tickets', $this->bugReport($this->otherOrg))->assertForbidden();
         $this->getJson('/api/v1/tickets')->assertJsonPath('total', 0);
         $this->getJson('/api/v1/admin/organizations')->assertForbidden();
 
@@ -93,6 +91,65 @@ class PortalTest extends TestCase
         $this->getJson('/api/v1/tickets/'.$same)->assertOk();
         $this->getJson('/api/v1/tickets/'.$other)->assertForbidden();
         $this->getJson('/api/v1/tickets')->assertJsonPath('total', 1);
+    }
+
+    public function test_bug_report_validates_required_fields_and_rejects_other_types(): void
+    {
+        $this->actingAs($this->client)->postJson('/api/v1/tickets', ['project_id' => $this->project->id])
+            ->assertUnprocessable()->assertJsonValidationErrors([
+                'title', 'description', 'steps_to_reproduce', 'actual_result', 'expected_result',
+            ]);
+
+        foreach (['question', 'change'] as $type) {
+            $this->postJson('/api/v1/tickets', $this->bugReport($this->project) + ['request_type' => $type])
+                ->assertUnprocessable()->assertJsonValidationErrors('request_type');
+        }
+
+        $this->assertDatabaseCount('tickets', 0);
+        $report = $this->bugReport($this->project) + [
+            'frequency' => 'always',
+            'affected_area' => 'Report export',
+            'affected_version' => '2.4.1',
+            'reported_environment' => 'QA workstation',
+            'impact' => 'Cannot send the daily report.',
+        ];
+        $created = $this->post('/api/v1/tickets', $report + ['files' => [$this->textFile('export.log')]],
+            ['Accept' => 'application/json'])->assertCreated()
+            ->assertJsonPath('request_type', 'problem')->assertJsonPath('status', 'submitted')
+            ->assertJsonPath('title', $report['title'])->assertJsonPath('attachments.0.original_name', 'export.log');
+
+        $detail = $this->getJson('/api/v1/tickets/'.$created->json('id'))->assertOk();
+        foreach (array_diff_key($report, array_flip(['project_id', 'title', 'description'])) as $field => $value) {
+            $detail->assertJsonPath('additional_details.'.$field, $value);
+        }
+    }
+
+    public function test_bug_with_unknown_steps_requires_known_conditions(): void
+    {
+        $report = $this->bugReport($this->project);
+        $this->actingAs($this->client)->postJson('/api/v1/tickets', $report + ['reproduction_unknown' => true])
+            ->assertUnprocessable()->assertJsonValidationErrors(['steps_to_reproduce', 'reproduction_conditions']);
+
+        unset($report['steps_to_reproduce']);
+        $report += ['reproduction_unknown' => '1', 'reproduction_conditions' => 'The export ran overnight.'];
+        $this->post('/api/v1/tickets', $report, ['Accept' => 'application/json'])->assertCreated()
+            ->assertJsonPath('additional_details.reproduction_conditions', 'The export ran overnight.')
+            ->assertJsonMissingPath('additional_details.steps_to_reproduce');
+    }
+
+    public function test_historical_requests_keep_their_original_types_and_details(): void
+    {
+        foreach (['question', 'change'] as $type) {
+            $id = $this->submit($this->client, $this->project)['id'];
+            Ticket::findOrFail($id)->update([
+                'request_type' => $type,
+                'additional_details' => ['intent' => 'Original context', 'expected' => 'Original expectation'],
+            ]);
+            $this->getJson('/api/v1/tickets/'.$id)->assertOk()
+                ->assertJsonPath('request_type', $type)
+                ->assertJsonPath('additional_details.intent', 'Original context')
+                ->assertJsonPath('additional_details.expected', 'Original expectation');
+        }
     }
 
     public function test_private_notes_evidence_and_activity_are_hidden_from_clients(): void
@@ -155,8 +212,7 @@ class PortalTest extends TestCase
 
     public function test_attachment_validation_and_private_download(): void
     {
-        $this->actingAs($this->client)->post('/api/v1/tickets', [
-            'project_id' => $this->project->id, 'request_type' => 'problem', 'description' => 'Attachment test',
+        $this->actingAs($this->client)->post('/api/v1/tickets', $this->bugReport($this->project) + [
             'files' => [$this->textFile('mismatch.png')],
         ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('files.0');
         $this->assertDatabaseCount('tickets', 0);
@@ -271,9 +327,20 @@ class PortalTest extends TestCase
 
     private function submit(User $actor, Project $project, array $extra = []): array
     {
-        return $this->actingAs($actor)->postJson('/api/v1/tickets', [
-            'project_id' => $project->id, 'request_type' => 'problem', 'description' => 'Cannot export this report',
-        ] + $extra)->assertCreated()->json();
+        return $this->actingAs($actor)->postJson('/api/v1/tickets', $this->bugReport($project) + $extra)
+            ->assertCreated()->json();
+    }
+
+    private function bugReport(Project $project): array
+    {
+        return [
+            'project_id' => $project->id,
+            'title' => 'Export produces an empty file',
+            'description' => 'Cannot export this report',
+            'steps_to_reproduce' => "Open the report.\nClick Export.",
+            'actual_result' => 'The downloaded file is empty.',
+            'expected_result' => 'The file contains the report rows.',
+        ];
     }
 
     private function textFile(string $name): UploadedFile

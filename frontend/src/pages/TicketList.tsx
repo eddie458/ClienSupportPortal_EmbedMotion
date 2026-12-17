@@ -40,7 +40,7 @@ export function TicketList({ user, projects }: { user: Account; projects: Projec
   const categories = projects.filter(item => !project || String(item.id) === project).flatMap(item =>
     (item.categories ?? []).map(category => ({ ...category, project: item.name })))
   const filtered = Boolean(project || status || query || Object.values(extra).some(Boolean))
-  const newButton = <Button asChild><Link to="/requests/new"><Plus size={18} />{t(internal ? 'newRequest' : 'report')}</Link></Button>
+  const newButton = <Button asChild><Link to="/requests/new"><Plus size={18} />{t('report')}</Link></Button>
   function filters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setExtra(Object.fromEntries([...new FormData(event.currentTarget).entries()].map(([name, value]) => [name, String(value)])))
@@ -114,7 +114,7 @@ export function InternalDashboard() {
   const result = useApi<Dashboard>('/dashboard')
   return <div className="page-stack">
     <PageHeading title={t('teamOverview')} description={t('teamIntro')} action={
-      <Button asChild><Link to="/requests/new"><Plus size={18} />{t('newRequest')}</Link></Button>} />
+      <Button asChild><Link to="/requests/new"><Plus size={18} />{t('report')}</Link></Button>} />
     {result.error ? <ErrorMessage message={result.error} retry={result.reload} /> : !result.data ? <Loading /> :
       <>
         <div className="metrics">{Object.entries(result.data.counts).map(([metric, count]) =>

@@ -12,7 +12,6 @@ class PortalOptions
     ];
 
     public const PRIORITIES = ['critical', 'high', 'medium', 'low'];
-    public const TYPES = ['problem', 'question', 'change'];
     public const CLOSED = ['closed', 'rejected', 'duplicate', 'resolved'];
     public const UPLOAD_TYPES = [
         'png' => ['image/png'],

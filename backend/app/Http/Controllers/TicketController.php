@@ -63,18 +63,31 @@ class TicketController
     public function store(Request $request, TicketEvidence $evidence)
     {
         $user = $request->user();
+        $reproductionUnknown = $request->boolean('reproduction_unknown');
+        $reportRules = [
+            'steps_to_reproduce' => [Rule::requiredIf(! $reproductionUnknown), Rule::prohibitedIf($reproductionUnknown), 'nullable', 'string', 'max:20000'],
+            'reproduction_conditions' => [Rule::requiredIf($reproductionUnknown), 'nullable', 'string', 'max:3000'],
+            'actual_result' => 'required|string|max:20000',
+            'expected_result' => 'required|string|max:20000',
+            'frequency' => ['nullable', Rule::in(['always', 'sometimes', 'once'])],
+            'affected_area' => 'nullable|string|max:160',
+            'affected_version' => 'nullable|string|max:160',
+            'reported_environment' => 'nullable|string|max:500',
+            'impact' => 'nullable|string|max:3000',
+        ];
         $data = $request->validate([
             'project_id' => 'required|integer',
-            'request_type' => ['required', Rule::in(PortalOptions::TYPES)],
+            'request_type' => ['sometimes', 'required', Rule::in(['problem'])],
+            'title' => 'required|string|max:160',
             'description' => 'required|string|max:20000',
+            'reproduction_unknown' => 'sometimes|required|boolean',
             'reporter_display_name' => 'nullable|string|max:100',
-            'additional_details' => 'nullable|array:intent,expected,actual',
-            'additional_details.*' => 'nullable|string|max:3000',
             'screen' => 'nullable|string|regex:/^\d{1,5}x\d{1,5}$/',
             'version_id' => 'nullable|integer', 'module_id' => 'nullable|integer',
-        ] + TicketEvidence::rules());
+        ] + $reportRules + TicketEvidence::rules());
+        $report = array_filter(array_intersect_key($data, $reportRules), fn ($value) => $value !== null);
 
-        $ticket = $evidence->transaction(function () use ($data, $user, $request, $evidence) {
+        $ticket = $evidence->transaction(function () use ($data, $user, $request, $evidence, $report) {
             $project = Project::lockForUpdate()->findOrFail($data['project_id']);
             abort_unless(ProjectAccess::canView($user, $project->id), 403);
             abort_unless($project->is_active, 422, __('portal.archived'));
@@ -85,9 +98,9 @@ class TicketController
                 'project_id' => $project->id, 'sequence' => $sequence,
                 'ticket_number' => $project->prefix.'-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT),
                 'reporter_id' => $user->id, 'reporter_display_name' => $user->isShared() ? ($data['reporter_display_name'] ?? null) : null,
-                'title' => Str::limit(Str::squish($data['description']), 110),
-                'description' => $data['description'], 'request_type' => $data['request_type'],
-                'additional_details' => $data['additional_details'] ?? null,
+                'title' => $data['title'],
+                'description' => $data['description'], 'request_type' => 'problem',
+                'additional_details' => $report,
                 'environment' => $this->environment($request, $data['screen'] ?? null),
                 'status' => 'submitted', 'priority' => 'medium', 'public_activity_at' => now(),
             ] + $this->classification($project->id, $data));

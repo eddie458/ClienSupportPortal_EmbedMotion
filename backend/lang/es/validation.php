@@ -2,6 +2,7 @@
 
 return [
     'required' => 'Completa este campo.',
+    'prohibited' => 'Deja este campo vacío.',
     'string' => 'Escribe un texto válido.',
     'array' => 'Selecciona valores válidos.',
     'boolean' => 'Selecciona sí o no.',

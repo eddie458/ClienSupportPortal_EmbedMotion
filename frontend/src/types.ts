@@ -29,10 +29,24 @@ export const statuses = [
   'resolved', 'closed', 'reopened', 'rejected', 'duplicate',
 ] as const
 export const priorities = ['critical', 'high', 'medium', 'low'] as const
-export const requestTypes = ['problem', 'question', 'change'] as const
 export type Status = typeof statuses[number]
 export type Priority = typeof priorities[number]
-export type RequestType = typeof requestTypes[number]
+export type RequestType = 'problem' | 'question' | 'change'
+export const reportFrequencies = ['always', 'sometimes', 'once'] as const
+type ReportDetails = Partial<{
+  steps_to_reproduce: string
+  reproduction_conditions: string
+  actual_result: string
+  expected_result: string
+  frequency: typeof reportFrequencies[number]
+  affected_area: string
+  affected_version: string
+  reported_environment: string
+  impact: string
+  intent: string
+  expected: string
+  actual: string
+}>
 export type TicketSummary = {
   id: number
   ticket_number: string
@@ -73,7 +87,7 @@ export type HistoryItem = {
 }
 export type Ticket = TicketSummary & {
   description: string
-  additional_details: Record<string, string | null> | null
+  additional_details: ReportDetails | null
   reporter_display_name: string | null
   resolved_at: string | null
   closed_at: string | null

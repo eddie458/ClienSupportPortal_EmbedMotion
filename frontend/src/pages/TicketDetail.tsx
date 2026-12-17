@@ -26,6 +26,21 @@ function TicketScreen({ initial, user }: { initial: Ticket; user: Account }) {
   const { t, i18n } = useTranslation()
   const internal = user.account_type === 'internal'
   const standalone = ticket.attachments.filter(file => file.comment_id === null)
+  const report = ticket.additional_details
+  const structured = Boolean(report?.actual_result && report.expected_result)
+
+  function reportFields(keys: (keyof NonNullable<Ticket['additional_details']>)[]) {
+    return keys.map(key => {
+      const value = report?.[key]
+      return value ? <div key={key} className="extra-info"><strong>{t(key)}</strong>
+        <p className="content-text">{key === 'frequency' ? t('frequency.' + value) : value}</p></div> : null
+    })
+  }
+
+  const evidence = standalone.length > 0 && <div className="detail-files">
+    <strong><Paperclip size={16} />{t(structured ? 'attachments' : 'standaloneEvidence')}</strong>
+    <AttachmentList files={standalone} />
+  </div>
 
   async function changeStatus(next: 'closed' | 'reopened') {
     setBusy(true)
@@ -55,14 +70,25 @@ function TicketScreen({ initial, user }: { initial: Ticket; user: Account }) {
       onClose={() => setConfirm(null)} onConfirm={() => { if (confirm) void changeStatus(confirm) }} />
     <div className="detail-grid">
       <div className="page-stack">
-        <section className="card detail-card"><header><h2><ClipboardList size={19} />{t('description')}</h2></header>
+        <section className="card detail-card"><header><h2><ClipboardList size={19} />{t(structured ? 'reportProblemSection' : 'description')}</h2></header>
           <div className="detail-meta"><span>{t('type.' + ticket.request_type)}</span>
             <span><CalendarClock size={15} />{t('createdAt')} · {displayDate(ticket.created_at, i18n.language)}</span>
             {ticket.reporter_display_name && <span><Users size={15} />{ticket.reporter_display_name}</span>}</div>
           <p className="content-text">{ticket.description}</p>
-          {Object.entries(ticket.additional_details ?? {}).filter(([, value]) => value).map(([key, value]) =>
-            <div key={key} className="extra-info"><strong>{t(key)}</strong><p className="content-text">{value}</p></div>)}
-          {standalone.length > 0 && <div className="detail-files"><h3><Paperclip size={16} />{t('standaloneEvidence')}</h3><AttachmentList files={standalone} /></div>}
+          {structured ? <>
+            {reportFields(['affected_area'])}
+            <div className="report-section stack">
+              <h3>{t('reportReproductionSection')}</h3>
+              {!report?.steps_to_reproduce && <p className="muted">{t('reportNoSteps')}</p>}
+              {reportFields(['steps_to_reproduce', 'reproduction_conditions', 'actual_result', 'expected_result', 'frequency'])}
+            </div>
+            {(report?.affected_version || report?.reported_environment || report?.impact || evidence) &&
+              <div className="report-section stack">
+                <h3>{t('reportContextSection')}</h3>
+                {reportFields(['affected_version', 'reported_environment', 'impact'])}
+                {evidence}
+              </div>}
+          </> : <>{reportFields(['intent', 'expected', 'actual'])}{evidence}</>}
         </section>
         <section className="card detail-card"><header><h2><MessageSquareText size={19} />{t('conversation')}</h2></header>
           {!ticket.comments.length && <p className="muted">{t('noComments')}</p>}

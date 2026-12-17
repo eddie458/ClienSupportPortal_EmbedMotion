@@ -201,18 +201,11 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
 .success { border-color: #c4ece0; background: #eaf9f1; color: #186547; }
 .selected-project { display: flex; align-items: center; gap: 10px; font-size: .86rem; }
 .selected-project span { color: var(--muted); }
-.request-types { border: 0; margin: 0; min-width: 0; padding: 0; }
-.type-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.type-option { min-height: 75px; display: flex; flex-direction: column; gap: 7px; justify-content: center; padding: 10px 12px;
-  border: 1px solid #e0e5f0; border-radius: 10px; color: #465674; cursor: pointer; font-size: .85rem; font-weight: 650; }
-.type-option.selected { background: var(--soft); border-color: #a5a1f5; color: var(--accent-dark); }
-.type-option:focus-within { outline: 2px solid #8581ef; outline-offset: 2px; }
-.extra-details, .manage-details { border: 1px solid var(--line); border-radius: 9px; }
-.extra-details summary, .manage-details summary { padding: 10px 12px; font-size: .88rem; font-weight: 670; }
-.extra-details summary { display: flex; justify-content: space-between; gap: 8px; list-style: none; }
-.extra-details summary::-webkit-details-marker { display: none; }
-.extra-details[open] svg { transform: rotate(180deg); }
-.extra-details > div, .manage-details > form, .manage-details dl { padding: 0 12px 12px; }
+.report-section { min-width: 0; }
+.report-section + .report-section, .detail-card .report-section { border-top: 1px solid var(--line); padding-top: 16px; }
+.manage-details { border: 1px solid var(--line); border-radius: 9px; }
+.manage-details summary { padding: 10px 12px; font-size: .88rem; font-weight: 670; }
+.manage-details > form, .manage-details dl { padding: 0 12px 12px; }
 .file-picker { display: flex; flex-direction: column; gap: 8px; }
 .drop-zone { display: flex; align-items: center; gap: 11px; background: #fafbff; border: 1px dashed #c7cfea; border-radius: 11px; padding: 12px; }
 .drop-zone.dragging { background: var(--soft); border-color: var(--accent); }
@@ -248,6 +241,7 @@ dialog::backdrop { background: #14214674; }
 .detail-card h2, .detail-card h3 { display: flex; align-items: center; gap: 8px; }
 .detail-card h2 svg { color: var(--accent); }
 .detail-files, .extra-info { display: grid; gap: 7px; }
+.detail-files > strong { display: flex; align-items: center; gap: 8px; }
 .content-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .94rem; line-height: 1.62; color: #384765; }
 .resolution-banner { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; padding: 15px; border: 1px solid #c6ecd9; border-radius: 13px; background: #f2fcf6; }
 .resolution-banner .confirmation-mark { width: 43px; height: 43px; border-radius: 13px; }
@@ -371,8 +365,6 @@ dialog::backdrop { background: #14214674; }
   .card-heading { display: grid; }
   .card-heading > .button { justify-self: start; }
   .form-card, .detail-card { padding: 15px; }
-  .type-options { grid-template-columns: 1fr; }
-  .type-option { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 46px; }
   .drop-zone { flex-wrap: wrap; }
   .drop-zone .button { margin-left: 0; }
   .field-grid, .admin-values { grid-template-columns: 1fr; }
