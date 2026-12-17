@@ -70,7 +70,7 @@ export function NewRequest({ user, projects }: { user: Account; projects: Projec
             hint={reproductionUnknown ? t('reportConditionsHint') : undefined}>
             <textarea name="reproduction_conditions" required={reproductionUnknown} maxLength={3000} rows={2} />
           </Field>
-          <div className="field-grid">
+          <div className="field-grid report-results">
             <Field label={t('actual_result')} hint={t('reportActualHint')}>
               <textarea name="actual_result" required maxLength={20000} rows={3} />
             </Field>

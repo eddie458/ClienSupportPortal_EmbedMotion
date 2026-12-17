@@ -1,14 +1,18 @@
-import { AlertCircle, ChevronLeft, CircleHelp, Folder, Headphones, Inbox, LoaderCircle } from 'lucide-react'
+import { AlertCircle, ChevronLeft, CircleHelp, Folder, Inbox, LoaderCircle } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import embedMotionLogo from '../assets/embedmotion-logo.svg'
+import embedMotionLogoWhite from '../assets/embedmotion-logo-white.svg'
 import type { Status } from '../types'
 import { Button } from './ui/button'
 
-export function Brand({ subtitle }: { subtitle?: string }) {
+export function Brand({ subtitle, inverted = false }: { subtitle?: string; inverted?: boolean }) {
   const { t } = useTranslation()
-  return <span className="brand"><span className="brand-mark" aria-hidden="true"><Headphones size={21} strokeWidth={2.3} /></span>
-    <span><strong>{t('brand')}</strong>{subtitle && <small>{t(subtitle)}</small>}</span></span>
+  return <span className="brand">
+    <img className="brand-logo" src={inverted ? embedMotionLogoWhite : embedMotionLogo} alt="EmbedMotion" width={796} height={208} />
+    {subtitle && <small>{t(subtitle)}</small>}
+  </span>
 }
 
 export function Back({ to, label }: { to: string; label?: string }) {

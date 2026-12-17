@@ -74,7 +74,7 @@ export function PortalLayout({ user, changeLanguage, logout }: {
           drawer.current?.showModal()
           setDrawerOpen(true)
         }}><Menu size={21} /></Button>
-      <Link className="brand-link" to="/"><Brand subtitle={internal ? 'internalPortal' : 'clientPortal'} /></Link>
+      <Link className="brand-link" to="/"><Brand subtitle={internal ? 'internalPortal' : undefined} /></Link>
       <div className="header-actions">
         <Language change={changeLanguage} />
         <div className="notice-wrapper" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}>

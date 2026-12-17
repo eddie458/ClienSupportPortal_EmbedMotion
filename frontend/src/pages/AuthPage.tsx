@@ -50,7 +50,7 @@ export function AuthPage({ mode, onLogin, changeLanguage }: {
 
   return <div className="auth-page">
     <aside className="auth-aside">
-      <Link to="/" className="brand-link"><Brand /></Link>
+      <Link to="/" className="brand-link"><Brand inverted /></Link>
       <div className="auth-aside-content"><div className="auth-symbol"><MessageCircleMore size={42} strokeWidth={1.5} /></div>
         <h2>{t('signInTitle')}</h2><p>{t('signInCaption')}</p></div>
       <div className="auth-orbit" aria-hidden="true" />
